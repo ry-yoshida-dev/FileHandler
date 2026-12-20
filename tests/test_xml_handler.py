@@ -12,7 +12,7 @@ from xml_handler import XMLHandler
 @pytest.fixture
 def sample_xml_path(tmp_path: Path) -> Path:
     """Create a sample XML file for tests."""
-    xml_content = """\
+    xml_content: str = """\
 <config>
     <version>1.2.3</version>
     <camera>
@@ -22,7 +22,7 @@ def sample_xml_path(tmp_path: Path) -> Path:
     <empty></empty>
 </config>
 """
-    path = tmp_path / "settings.xml"
+    path: Path = tmp_path / "settings.xml"
     path.write_text(xml_content, encoding="utf-8")
     return path
 
@@ -31,12 +31,12 @@ class TestXMLHandler:
     """XML parsing and tag lookup."""
 
     def test_from_path_reads_root_tag(self, sample_xml_path: Path) -> None:
-        handler = XMLHandler.from_path(str(sample_xml_path))
+        handler: XMLHandler = XMLHandler.from_path(str(sample_xml_path))
 
         assert handler.find("version") == "1.2.3"
 
     def test_find_nested_tags_traverses_path(self, sample_xml_path: Path) -> None:
-        handler = XMLHandler.from_path(str(sample_xml_path))
+        handler: XMLHandler = XMLHandler.from_path(str(sample_xml_path))
 
         assert handler.find_nested_tags(["camera", "fps"]) == "30"
         assert handler.find_nested_tags(["camera", "resolution"]) == "1920x1080"
@@ -45,12 +45,12 @@ class TestXMLHandler:
         self,
         sample_xml_path: Path,
     ) -> None:
-        handler = XMLHandler.from_path(str(sample_xml_path))
+        handler: XMLHandler = XMLHandler.from_path(str(sample_xml_path))
 
         assert handler.find("empty") == ""
 
     def test_find_raises_for_missing_tag(self, sample_xml_path: Path) -> None:
-        handler = XMLHandler.from_path(str(sample_xml_path))
+        handler: XMLHandler = XMLHandler.from_path(str(sample_xml_path))
 
         with pytest.raises(ValueError, match="Tag 'missing' not found"):
             handler.find("missing")
@@ -59,7 +59,7 @@ class TestXMLHandler:
         self,
         sample_xml_path: Path,
     ) -> None:
-        handler = XMLHandler.from_path(str(sample_xml_path))
+        handler: XMLHandler = XMLHandler.from_path(str(sample_xml_path))
 
         with pytest.raises(ValueError, match="Tag 'missing' not found"):
             handler.find_nested_tags(["camera", "missing"])
@@ -68,7 +68,16 @@ class TestXMLHandler:
         self,
         sample_xml_path: Path,
     ) -> None:
-        handler = XMLHandler.from_path(str(sample_xml_path))
+        handler: XMLHandler = XMLHandler.from_path(str(sample_xml_path))
 
         with pytest.raises(ValueError, match="tags list is empty"):
             handler.find_nested_tags([])
+
+    def test_find_nested_tags_keeps_the_list_of_the_caller(
+        self, sample_xml_path: Path
+    ) -> None:
+        handler: XMLHandler = XMLHandler.from_path(sample_xml_path)
+        tags: list[str] = ["camera", "fps"]
+
+        assert handler.find_nested_tags(tags, handler.xml_root) == "30"
+        assert tags == ["camera", "fps"]

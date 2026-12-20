@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 @dataclass
@@ -48,10 +49,7 @@ class XMLHandler:
         ValueError
             If the tag is not found.
         """
-        find_result = self.xml_root.find(tag)
-        if find_result is None:
-            raise ValueError(f"Tag '{tag}' not found in {self.source}")
-        return str(find_result.text) if find_result.text is not None else ""
+        return self.find_nested_tags([tag])
 
     def find_nested_tags(
         self, tags: list[str], xml_element: ET.Element | None = None
@@ -76,37 +74,37 @@ class XMLHandler:
         ValueError
             If the tags list is empty or any tag in the sequence is not found.
         """
-        if xml_element is None:
-            tags = tags.copy()
-            xml_element = self.xml_root
-
         if not tags:
             raise ValueError("The tags list is empty.")
 
-        tag = tags.pop(0)
-        find_result = xml_element.find(tag)
-        if find_result is None:
-            raise ValueError(f"Tag '{tag}' not found in {self.source}")
-
-        if len(tags) == 0:
-            return str(find_result.text) if find_result.text is not None else ""
-
-        return self.find_nested_tags(tags=tags, xml_element=find_result)
+        element: ET.Element = self.xml_root if xml_element is None else xml_element
+        for tag in tags:
+            child: ET.Element | None = element.find(tag)
+            if child is None:
+                raise ValueError(f"Tag '{tag}' not found in {self.source}")
+            element = child
+        return element.text or ""
 
     @classmethod
-    def from_path(cls, xml_path: str) -> XMLHandler:
+    def from_path(cls, xml_path: str | Path) -> XMLHandler:
         """
         Create an XMLHandler instance from a file path.
 
         Parameters
         ----------
-        xml_path : str
+        xml_path : str | Path
             The path to the XML file.
 
         Returns
         -------
         XMLHandler
             An instance of XMLHandler.
+
+        Raises
+        ------
+        OSError
+            If the file cannot be read.
+        xml.etree.ElementTree.ParseError
+            If the file is not well-formed XML.
         """
-        xml_tree = ET.parse(xml_path)
-        return cls(xml=xml_tree, source=xml_path)
+        return cls(xml=ET.parse(xml_path), source=str(xml_path))
