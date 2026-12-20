@@ -1,57 +1,54 @@
 from __future__ import annotations
 
-import os
+from pathlib import Path
 from types import TracebackType
+from typing import TextIO
 
 
 class TxtWriter:
     """
-    A class for writing text files.
+    A class for writing UTF-8 text files.
 
     Attributes
     ----------
-    output_path: str
+    output_path: Path
         The path to the output file.
-    is_reset_enabled: bool
-        Whether to reset the file.
-    file: file
-        The text file object.
-    flush_counter: int
-        The counter to flush the file.
-    flush_frequency: int
-        The frequency to flush the file.
     """
 
     def __init__(
         self,
-        output_path: str,
+        output_path: str | Path,
         is_reset_enabled: bool = False,
         flush_frequency: int = 1000,
-    ):
+    ) -> None:
         """
-        Initialize the TxtWriter.
+        Open the file, creating its directory when missing.
 
         Parameters
         ----------
-        output_path: str
+        output_path: str | Path
             The path to the output file.
         is_reset_enabled: bool
-            Whether to reset the file.
+            Whether to discard the previous content instead of appending to it.
         flush_frequency: int
-            The frequency to flush the file.
+            The number of writes after which the file is flushed.
+
+        Raises
+        ------
+        ValueError
+            If ``flush_frequency`` is not positive.
+        OSError
+            If the directory or the file cannot be opened for writing.
         """
         if flush_frequency <= 0:
             raise ValueError("flush_frequency must be greater than 0")
-        dir_ = os.path.dirname(output_path)
-        if dir_ and not os.path.exists(dir_):
-            os.makedirs(dir_, exist_ok=True)
-        self.output_path = output_path
-        if is_reset_enabled:
-            self.file = open(output_path, "w")
-        else:
-            self.file = open(output_path, "a")
-        self.flush_counter = 0
-        self.flush_frequency = flush_frequency
+        self.output_path: Path = Path(output_path)
+        self.output_path.parent.mkdir(parents=True, exist_ok=True)
+        self._flush_counter: int = 0
+        self._flush_frequency: int = flush_frequency
+        self._file: TextIO = self.output_path.open(
+            "w" if is_reset_enabled else "a", encoding="utf-8"
+        )
 
     def write(self, txt: str, is_new_line: bool = False) -> None:
         """
@@ -62,20 +59,26 @@ class TxtWriter:
         txt: str
             The string to write.
         is_new_line: bool
-            Whether to add a new line.
+            Whether to end the string with a new line when it does not have one.
+
+        Raises
+        ------
+        ValueError
+            If the writer is closed.
         """
         if is_new_line and not txt.endswith("\n"):
             txt += "\n"
-        self.file.write(txt)
-        self.flush_counter = (self.flush_counter + 1) % self.flush_frequency
-        if self.flush_counter == 0:
-            self.file.flush()
+        self._file.write(txt)
+        self._flush_counter = (self._flush_counter + 1) % self._flush_frequency
+        if self._flush_counter == 0:
+            self._file.flush()
 
     def close(self) -> None:
         """
         Close the file if it is open.
         """
-        file = getattr(self, "file", None)
+        # Missing when the constructor failed, as __del__ still runs then.
+        file: TextIO | None = getattr(self, "_file", None)
         if file is not None and not file.closed:
             file.close()
 

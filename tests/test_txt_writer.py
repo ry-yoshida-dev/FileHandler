@@ -13,9 +13,9 @@ class TestTxtWriter:
     """Text file writing behavior."""
 
     def test_write_appends_by_default(self, tmp_path: Path) -> None:
-        path = tmp_path / "log.txt"
+        path: Path = tmp_path / "log.txt"
 
-        writer = TxtWriter(output_path=str(path))
+        writer: TxtWriter = TxtWriter(output_path=str(path))
         writer.write("first", is_new_line=True)
         writer.close()
 
@@ -25,7 +25,7 @@ class TestTxtWriter:
         assert path.read_text(encoding="utf-8") == "first\nsecond\n"
 
     def test_reset_mode_overwrites_file(self, tmp_path: Path) -> None:
-        path = tmp_path / "log.txt"
+        path: Path = tmp_path / "log.txt"
         path.write_text("old content\n", encoding="utf-8")
 
         with TxtWriter(output_path=str(path), is_reset_enabled=True) as writer:
@@ -34,7 +34,7 @@ class TestTxtWriter:
         assert path.read_text(encoding="utf-8") == "new\n"
 
     def test_is_new_line_appends_newline_when_missing(self, tmp_path: Path) -> None:
-        path = tmp_path / "log.txt"
+        path: Path = tmp_path / "log.txt"
 
         with TxtWriter(output_path=str(path), is_reset_enabled=True) as writer:
             writer.write("no newline", is_new_line=True)
@@ -43,7 +43,7 @@ class TestTxtWriter:
         assert path.read_text(encoding="utf-8") == "no newline\nalready\n"
 
     def test_creates_parent_directory(self, tmp_path: Path) -> None:
-        path = tmp_path / "nested" / "dir" / "log.txt"
+        path: Path = tmp_path / "nested" / "dir" / "log.txt"
 
         with TxtWriter(output_path=str(path), is_reset_enabled=True) as writer:
             writer.write("created", is_new_line=True)
@@ -51,13 +51,34 @@ class TestTxtWriter:
         assert path.is_file()
 
     def test_flush_frequency_must_be_positive(self, tmp_path: Path) -> None:
-        path = tmp_path / "log.txt"
+        path: Path = tmp_path / "log.txt"
 
         with pytest.raises(ValueError, match="flush_frequency must be greater than 0"):
             TxtWriter(output_path=str(path), flush_frequency=0)
 
     def test_str_representation(self, tmp_path: Path) -> None:
-        path = tmp_path / "log.txt"
+        path: Path = tmp_path / "log.txt"
 
         with TxtWriter(output_path=str(path), is_reset_enabled=True) as writer:
             assert str(writer) == f"TxtWriter(output_path={path})"
+
+    def test_text_is_utf_8_in_any_locale(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        path: Path = tmp_path / "log.txt"
+        encodings: list[str | None] = []
+        original_open = Path.open
+
+        def recorded_open(
+            self: Path, mode: str = "r", encoding: str | None = None
+        ) -> object:
+            encodings.append(encoding)
+            return original_open(self, mode, encoding=encoding)
+
+        monkeypatch.setattr(Path, "open", recorded_open)
+        with TxtWriter(path) as writer:
+            writer.write("車")
+        monkeypatch.undo()
+
+        assert encodings == ["utf-8"]
+        assert path.read_bytes() == "車".encode()
