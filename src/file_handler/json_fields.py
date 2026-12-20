@@ -1,7 +1,8 @@
 import json
+import sys
 from typing import cast
 
-from .json_value import JsonValue
+from .json_value import JsonObject, JsonValue
 
 
 class JsonFields:
@@ -26,11 +27,15 @@ class JsonFields:
         ------
         json.JSONDecodeError
             If ``text`` is not valid JSON.
+        ValueError
+            If an integer has more digits than Python converts.
+        RecursionError
+            If the document is nested too deeply.
         """
         return cast(JsonValue, json.loads(text))
 
     @staticmethod
-    def object_of(value: JsonValue, description: str) -> dict[str, JsonValue]:
+    def object_of(value: JsonValue, description: str) -> JsonObject:
         """
         Read a JSON object.
 
@@ -43,7 +48,7 @@ class JsonFields:
 
         Returns
         -------
-        dict[str, JsonValue]
+        JsonObject
             The object.
 
         Raises
@@ -134,9 +139,16 @@ class JsonFields:
         ------
         TypeError
             If ``value`` is not a number; booleans are rejected.
+        ValueError
+            If ``value`` is NaN, infinite or too large for a float.
         """
         if isinstance(value, bool) or not isinstance(value, int | float):
             raise TypeError(f"{description} must be a number. got {value!r}")
+        # Also false for NaN, and exact for integers that float() cannot convert.
+        if not abs(value) <= sys.float_info.max:
+            raise ValueError(
+                f"{description} must be a finite number within float range."
+            )
         return float(value)
 
     @classmethod
@@ -165,7 +177,7 @@ class JsonFields:
         TypeError
             If ``value`` is not an array of numbers.
         ValueError
-            If the array holds another count of numbers.
+            If the array holds another count of numbers, or one that is not finite.
         """
         numbers: tuple[float, ...] = tuple(
             cls.number_of(number, description)

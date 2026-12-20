@@ -38,18 +38,18 @@ FileHandler.save(data, "output/sample.json")
 loaded = FileHandler.load("output/sample.json")
 ```
 
-```python
-from pathlib import Path
+Loading a Pickle file can run any code, so load `.pkl` files only from trusted sources.
 
+```python
 from file_handler import FileName, JsonFields, JsonFile
 
-settings = JsonFile(Path("output/settings.json"))
+settings = JsonFile("output/settings.json")
 settings.write({"theme": "dark", "size": 12})
-stored = settings.read_object("settings")  # None when missing or unreadable
+stored = settings.read_object("settings")  # None when missing; raises when damaged
 if stored is not None:
     size = JsonFields.integer_of(
         stored["size"], "size"
-    )  # TypeError naming the field otherwise
+    )  # TypeError naming the field when not an integer
 
 folder = FileName.cleaned("cars/trucks?")  # "cars_trucks_"
 ```

@@ -124,7 +124,7 @@ class FileHandler:
                     pickle.dump(obj, f)
             case FileType.JSON:
                 with open(path, mode="w", encoding="utf-8") as f:
-                    json.dump(obj, f, ensure_ascii=False)
+                    json.dump(obj, f, ensure_ascii=False, allow_nan=False)
             case FileType.YAML:
                 import yaml
 

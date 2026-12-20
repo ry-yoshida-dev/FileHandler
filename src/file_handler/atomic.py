@@ -15,16 +15,16 @@ class AtomicFile:
     own partial file, so of several writes at the same time the last one to finish wins.
     """
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: str | Path) -> None:
         """
         Name the file; nothing is written yet.
 
         Parameters
         ----------
-        path : Path
+        path : str | Path
             File to replace.
         """
-        self._path: Path = path
+        self._path: Path = Path(path)
 
     @contextmanager
     def staged(self) -> Generator[Path, None, None]:

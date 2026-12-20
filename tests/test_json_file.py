@@ -6,36 +6,64 @@ from pathlib import Path
 
 import pytest
 
-from file_handler import JsonFields, JsonFile
+from file_handler import JsonFields, JsonFile, JsonObject
 
 
 class TestJsonFile:
-    """One JSON object per file, read leniently."""
+    """One JSON object per file."""
 
     def test_write_and_read_object(self, tmp_path: Path) -> None:
-        json_file = JsonFile(tmp_path / "settings.json")
+        json_file: JsonFile = JsonFile(tmp_path / "settings.json")
 
         json_file.write({"name": "車", "values": [1, 2]})
 
         assert json_file.read_object("settings") == {"name": "車", "values": [1, 2]}
         assert "車" in (tmp_path / "settings.json").read_text(encoding="utf-8")
 
-    @pytest.mark.parametrize("content", [None, "not json", "[1, 2]"])
-    def test_missing_or_unreadable_file_reads_as_absent(
-        self, tmp_path: Path, content: str | None
-    ) -> None:
-        path = tmp_path / "settings.json"
-        if content is not None:
-            path.write_text(content, encoding="utf-8")
+    def test_missing_file_reads_as_absent(self, tmp_path: Path) -> None:
+        assert JsonFile(tmp_path / "settings.json").read_object("settings") is None
 
-        assert JsonFile(path).read_object("settings") is None
+    @pytest.mark.parametrize(
+        ("content", "error"),
+        [
+            (b"not json", ValueError),
+            (b"\xff", ValueError),
+            (b'{"a": ' + b"1" * 5000 + b"}", ValueError),
+            (b"[1, 2]", TypeError),
+        ],
+    )
+    def test_damaged_file_is_not_absent(
+        self, tmp_path: Path, content: bytes, error: type[Exception]
+    ) -> None:
+        path: Path = tmp_path / "settings.json"
+        path.write_bytes(content)
+
+        with pytest.raises(error):
+            JsonFile(path).read_object("settings")
+
+    def test_byte_order_mark_is_ignored(self, tmp_path: Path) -> None:
+        path: Path = tmp_path / "settings.json"
+        path.write_text('{"a": 1}', encoding="utf-8-sig")
+
+        assert JsonFile(str(path)).read_object("settings") == {"a": 1}
+
+    def test_number_json_cannot_express_keeps_previous_content(
+        self, tmp_path: Path
+    ) -> None:
+        json_file: JsonFile = JsonFile(tmp_path / "settings.json")
+        json_file.write({"a": 1})
+
+        with pytest.raises(ValueError, match="JSON compliant"):
+            json_file.write({"a": float("nan")})
+
+        assert json_file.read_object("settings") == {"a": 1}
 
 
 class TestJsonFields:
     """Typed access names the field on a mismatch."""
 
     def test_reads_values_of_the_expected_type(self) -> None:
-        document = JsonFields.object_of(
+        document: JsonObject = JsonFields.object_of(
             JsonFields.parse('{"a": "x", "b": 2, "c": true, "d": [1, 2.5]}'), "doc"
         )
 
@@ -60,3 +88,8 @@ class TestJsonFields:
     def test_wrong_count_of_numbers_is_rejected(self) -> None:
         with pytest.raises(ValueError, match="box needs 4 numbers"):
             JsonFields.numbers_of([1, 2], "box", 4)
+
+    @pytest.mark.parametrize("number", [float("nan"), float("-inf"), 10**400])
+    def test_numbers_outside_float_range_are_rejected(self, number: float) -> None:
+        with pytest.raises(ValueError, match="size must be a finite number"):
+            JsonFields.number_of(number, "size")
