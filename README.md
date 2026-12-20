@@ -6,7 +6,7 @@ Lightweight Python utilities for common file I/O tasks:
 
 | Package | Purpose |
 |---------|---------|
-| [`file_handler`](src/file_handler/README.md) | Save and load JSON, Pickle, YAML, and HDF5 with automatic format detection, replacing files atomically |
+| [`file_handler`](src/file_handler/README.md) | Save and load JSON, Pickle, YAML, and HDF5 with automatic format detection, replacing files atomically; typed JSON files and portable file names |
 | [`txt_writer`](src/txt_writer/README.md) | Append or overwrite text files with buffered flushing |
 | [`xml_handler`](src/xml_handler/README.md) | Parse XML and read tag values from nested paths |
 
@@ -30,6 +30,22 @@ data = {
 
 FileHandler.save(data, "output/sample.json")
 loaded = FileHandler.load("output/sample.json")
+```
+
+```python
+from pathlib import Path
+
+from file_handler import FileName, JsonFields, JsonFile
+
+settings = JsonFile(Path("output/settings.json"))
+settings.write({"theme": "dark", "size": 12})
+stored = settings.read_object("settings")  # None when missing or unreadable
+if stored is not None:
+    size = JsonFields.integer_of(
+        stored["size"], "size"
+    )  # TypeError naming the field otherwise
+
+folder = FileName.cleaned("cars/trucks?")  # "cars_trucks_"
 ```
 
 ```python

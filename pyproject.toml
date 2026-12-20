@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "file-handler"
 version = "0.1.0"
-description = "Lightweight file I/O utilities for structured data, text, and XML."
+description = "Lightweight file I/O utilities: atomic saves of structured data, typed JSON files, file names, text, and XML."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }

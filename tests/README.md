@@ -10,6 +10,8 @@ Pytest suite for `file_handler`, `txt_writer`, and `xml_handler`.
 |------|------|
 | [test_atomic_file.py](test_atomic_file.py) | `AtomicFile` replacement, simultaneous writes, kept permissions and links, and cleanup of the partial file |
 | [test_file_handler.py](test_file_handler.py) | `FileHandler` and `FileType` round-trip and error cases |
+| [test_file_name.py](test_file_name.py) | `FileName` rules for usable names |
+| [test_json_file.py](test_json_file.py) | `JsonFile` lenient reading and `JsonFields` typed access |
 | [test_txt_writer.py](test_txt_writer.py) | `TxtWriter` write modes and context manager |
 | [test_xml_handler.py](test_xml_handler.py) | `XMLHandler` tag lookup and nested traversal |
 | [test_package_init.py](test_package_init.py) | Public API exports for each package |

@@ -11,7 +11,16 @@ class TestPackageExports:
     """Each package exposes a stable public API."""
 
     def test_file_handler_exports(self) -> None:
-        assert set(file_handler.__all__) == {"AtomicFile", "FileHandler", "FileType"}
+        assert set(file_handler.__all__) == {
+            "AtomicFile",
+            "FileHandler",
+            "FileName",
+            "FileType",
+            "JsonFields",
+            "JsonFile",
+            "JsonObject",
+            "JsonValue",
+        }
         for name in file_handler.__all__:
             assert hasattr(file_handler, name)
 
