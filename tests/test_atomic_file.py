@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ class TestAtomicFile:
     """Files are replaced in one step."""
 
     def test_write_text_creates_directory_and_file(self, tmp_path: Path) -> None:
-        path = tmp_path / "nested" / "note.txt"
+        path: Path = tmp_path / "nested" / "note.txt"
 
         AtomicFile(path).write_text("車")
 
@@ -22,7 +23,7 @@ class TestAtomicFile:
         assert list(path.parent.iterdir()) == [path]
 
     def test_failed_block_keeps_previous_content(self, tmp_path: Path) -> None:
-        path = tmp_path / "note.txt"
+        path: Path = tmp_path / "note.txt"
         AtomicFile(path).write_text("old")
 
         with pytest.raises(RuntimeError), AtomicFile(path).replacing() as partial_path:
@@ -57,6 +58,9 @@ class TestAtomicFile:
         assert path.read_text(encoding="utf-8") == "outer"
         assert list(tmp_path.iterdir()) == [path]
 
+    @pytest.mark.skipif(
+        sys.platform == "win32", reason="Windows has no permission bits"
+    )
     def test_permissions_are_kept(self, tmp_path: Path) -> None:
         path: Path = tmp_path / "secret.txt"
         path.write_text("old", encoding="utf-8")
