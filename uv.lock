@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-13T06:40:57.023804Z"
+exclude-newer = "2026-12-13T06:20:47.185391Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -99,9 +99,13 @@ wheels = [
 name = "file-handler"
 version = "0.1.0"
 source = { editable = "." }
-dependencies = [
+
+[package.optional-dependencies]
+hdf5 = [
     { name = "h5py" },
     { name = "numpy" },
+]
+yaml = [
     { name = "pyyaml" },
 ]
 
@@ -116,10 +120,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "h5py" },
-    { name = "numpy" },
-    { name = "pyyaml" },
+    { name = "h5py", marker = "extra == 'hdf5'" },
+    { name = "numpy", marker = "extra == 'hdf5'" },
+    { name = "pyyaml", marker = "extra == 'yaml'" },
 ]
+provides-extras = ["yaml", "hdf5"]
 
 [package.metadata.requires-dev]
 dev = [

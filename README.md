@@ -18,6 +18,12 @@ Requires Python 3.12+.
 pip install .
 ```
 
+YAML and HDF5 need extras; JSON and Pickle need none:
+
+```bash
+pip install ".[yaml,hdf5]"
+```
+
 ## Usage
 
 ```python

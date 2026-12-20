@@ -12,11 +12,11 @@ license = { text = "MIT" }
 authors = [
   { name = "ry-yoshida" }
 ]
-dependencies = [
-  "numpy",
-  "h5py",
-  "PyYAML",
-]
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML"]
+hdf5 = ["h5py", "numpy"]
 
 [project.urls]
 "Homepage" = "https://github.com/ry-yoshida/FileHandler"

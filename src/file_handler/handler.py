@@ -16,7 +16,7 @@ class FileHandler:
     Save and load Python objects with the format detected from the file extension.
 
     Every save replaces the file in one step through `AtomicFile`, so a failed write leaves the previous content
-    intact.
+    intact. YAML needs the ``yaml`` extra and HDF5 the ``hdf5`` extra.
     """
 
     @staticmethod
@@ -42,6 +42,8 @@ class FileHandler:
         ------
         ValueError
             If the file extension is not supported.
+        ModuleNotFoundError
+            If the extra the format needs is not installed.
         OSError
             If the directory or the file cannot be written.
         """
@@ -72,6 +74,8 @@ class FileHandler:
             such as a broken link.
         FileNotFoundError
             If the file does not exist.
+        ModuleNotFoundError
+            If the extra the format needs is not installed.
         """
         type_ = FileType.from_path(str(path))
         if not Path(path).is_file():
