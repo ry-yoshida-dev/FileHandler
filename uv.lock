@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-13T06:41:13.413769Z"
+exclude-newer = "2026-12-13T06:48:58.148505Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -120,19 +120,19 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "h5py", marker = "extra == 'hdf5'" },
-    { name = "numpy", marker = "extra == 'hdf5'" },
-    { name = "pyyaml", marker = "extra == 'yaml'" },
+    { name = "h5py", marker = "extra == 'hdf5'", specifier = ">=3.11" },
+    { name = "numpy", marker = "extra == 'hdf5'", specifier = ">=1.26" },
+    { name = "pyyaml", marker = "extra == 'yaml'", specifier = ">=6.0" },
 ]
 provides-extras = ["yaml", "hdf5"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "basedpyright", specifier = ">=1.39" },
-    { name = "mypy" },
+    { name = "mypy", specifier = ">=2.4" },
     { name = "pytest", specifier = ">=8.0" },
-    { name = "ruff" },
-    { name = "types-pyyaml" },
+    { name = "ruff", specifier = ">=0.17" },
+    { name = "types-pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]

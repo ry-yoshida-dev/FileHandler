@@ -15,8 +15,8 @@ authors = [
 dependencies = []
 
 [project.optional-dependencies]
-yaml = ["PyYAML"]
-hdf5 = ["h5py", "numpy"]
+yaml = ["PyYAML>=6.0"]
+hdf5 = ["h5py>=3.11", "numpy>=1.26"]
 
 [project.urls]
 "Homepage" = "https://github.com/ry-yoshida/FileHandler"
@@ -44,10 +44,10 @@ pythonpath = ["src"]
 [dependency-groups]
 dev = [
     "basedpyright>=1.39",
-    "mypy",
+    "mypy>=2.4",
     "pytest>=8.0",
-    "ruff",
-    "types-PyYAML",
+    "ruff>=0.17",
+    "types-PyYAML>=6.0",
 ]
 
 [tool.uv]
@@ -68,7 +68,7 @@ ignore_missing_imports = true
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "D"]
+select = ["E", "F", "W", "I", "UP", "B", "D", "ANN", "ISC001", "ISC002", "PGH003"]
 # Only public classes, methods, and functions need docstrings, and multi-line ones are the local style.
 ignore = ["E501", "D100", "D104", "D105", "D200"]
 
@@ -77,3 +77,5 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
+# FileHandler saves and loads objects of any type.
+"src/file_handler/handler.py" = ["ANN401"]
