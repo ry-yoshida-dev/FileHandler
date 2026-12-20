@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import h5py  # pyright: ignore[reportMissingTypeStubs]
 import numpy as np
 import pytest
 
@@ -75,21 +76,52 @@ class TestFileHandler:
         path = tmp_path / "arrays.h5"
         data = {"a": [1, 2], "b": [3.0, 4.0]}
 
-        FileHandler.save(data, str(path))
-        h5_file = FileHandler.load(str(path))
-        try:
-            assert np.array_equal(h5_file["a"][:], np.array([1, 2]))
-            assert np.array_equal(h5_file["b"][:], np.array([3.0, 4.0]))
-        finally:
-            h5_file.close()
+        FileHandler.save(data, path)
+        loaded = FileHandler.load(path)
+
+        assert set(loaded) == {"a", "b"}
+        assert np.array_equal(loaded["a"], np.array([1, 2]))
+        assert np.array_equal(loaded["b"], np.array([3.0, 4.0]))
 
     def test_save_and_load_h5_array(self, tmp_path: Path) -> None:
         path = tmp_path / "vector.h5"
         data = [10, 20, 30]
 
-        FileHandler.save(data, str(path))
-        h5_file = FileHandler.load(str(path))
-        try:
-            assert np.array_equal(h5_file["data"][:], np.array(data))
-        finally:
-            h5_file.close()
+        FileHandler.save(data, path)
+
+        assert np.array_equal(FileHandler.load(path)["data"], np.array(data))
+
+    def test_h5_datasets_in_groups_are_loaded(self, tmp_path: Path) -> None:
+        path: Path = tmp_path / "groups.h5"
+
+        FileHandler.save({"outer/inner/x": [1], "y": [2]}, path)
+        loaded: dict[str, object] = FileHandler.load(path)
+
+        assert set(loaded) == {"outer/inner/x", "y"}
+        assert np.array_equal(np.asarray(loaded["outer/inner/x"]), np.array([1]))
+
+    def test_h5_broken_link_is_rejected(self, tmp_path: Path) -> None:
+        path: Path = tmp_path / "broken.h5"
+        with h5py.File(path, "w") as file:
+            file["link"] = h5py.SoftLink("/missing")
+
+        with pytest.raises(ValueError, match="link is neither"):
+            FileHandler.load(path)
+
+    def test_json_keeps_non_ascii_text(self, tmp_path: Path) -> None:
+        path = tmp_path / "sample.json"
+
+        FileHandler.save({"name": "車"}, path)
+
+        assert "車" in path.read_text(encoding="utf-8")
+        assert FileHandler.load(path) == {"name": "車"}
+
+    def test_failed_save_keeps_previous_content(self, tmp_path: Path) -> None:
+        path = tmp_path / "sample.json"
+        FileHandler.save({"version": 1}, path)
+
+        with pytest.raises(TypeError):
+            FileHandler.save({"version": object()}, path)
+
+        assert FileHandler.load(path) == {"version": 1}
+        assert list(tmp_path.iterdir()) == [path]

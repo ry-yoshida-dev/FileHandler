@@ -6,7 +6,7 @@ Lightweight Python utilities for common file I/O tasks:
 
 | Package | Purpose |
 |---------|---------|
-| [`file_handler`](src/file_handler/README.md) | Save and load JSON, Pickle, YAML, and HDF5 with automatic format detection |
+| [`file_handler`](src/file_handler/README.md) | Save and load JSON, Pickle, YAML, and HDF5 with automatic format detection, replacing files atomically |
 | [`txt_writer`](src/txt_writer/README.md) | Append or overwrite text files with buffered flushing |
 | [`xml_handler`](src/xml_handler/README.md) | Parse XML and read tag values from nested paths |
 
