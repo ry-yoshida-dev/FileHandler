@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import os
 from enum import Enum
+from pathlib import Path
 
 
 class FileType(Enum):
@@ -15,13 +15,13 @@ class FileType(Enum):
     H5 = "h5"
 
     @classmethod
-    def from_path(cls, path: str) -> FileType:
+    def from_path(cls, path: str | Path) -> FileType:
         """
         Determine the file format from the extension of a path.
 
         Parameters
         ----------
-        path: str
+        path: str | Path
             The file path whose extension is inspected, case-insensitively.
 
         Returns
@@ -34,15 +34,14 @@ class FileType(Enum):
         ValueError
             If the extension is not supported.
         """
-        ext = os.path.splitext(path)[1].lower().lstrip(".")
-        type_ = {
-            "json": cls.JSON,
-            "pkl": cls.PICKLE,
-            "yml": cls.YAML,
-            "yaml": cls.YAML,
-            "hdf5": cls.H5,
-            "h5": cls.H5,
-        }.get(ext)
-        if type_ is None:
-            raise ValueError(f"Unsupported file extension in path: {path}")
-        return type_
+        match Path(path).suffix.lower():
+            case ".json":
+                return cls.JSON
+            case ".pkl":
+                return cls.PICKLE
+            case ".yml" | ".yaml":
+                return cls.YAML
+            case ".h5" | ".hdf5":
+                return cls.H5
+            case _:
+                raise ValueError(f"Unsupported file extension in path: {path}")
