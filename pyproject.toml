@@ -36,6 +36,7 @@ xml_handler = ["py.typed"]
 [tool.basedpyright]
 include = ["src", "tests"]
 typeCheckingMode = "strict"
+stubPath = "typings"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,6 @@
+from typing import TextIO
+
+def safe_load(stream: TextIO) -> object: ...
+def safe_dump(
+    data: object, stream: TextIO, *, allow_unicode: bool | None = None
+) -> None: ...
