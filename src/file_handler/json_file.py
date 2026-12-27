@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from .atomic import AtomicFile
-from .json_fields import JsonFields
+from .json_field_reader import JsonFieldReader
 from .json_value import JsonObject, JsonValue
 
 
@@ -54,7 +54,7 @@ class JsonFile:
             return None
         # Some editors on Windows start UTF-8 files with a byte order mark.
         text: str = self._path.read_text(encoding="utf-8-sig")
-        return JsonFields.object_of(JsonFields.parse(text), description)
+        return JsonFieldReader.object_of(JsonFieldReader.parse(text), description)
 
     def write(self, content: JsonValue) -> None:
         """

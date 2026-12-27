@@ -1,8 +1,8 @@
 from typing import ClassVar
 
 
-class FileName:
-    """Rules for names of files and directories that stay usable on macOS, Windows and Linux."""
+class FileNameSanitizer:
+    """Checks, cleans and shortens names of files and directories to stay usable on macOS, Windows and Linux."""
 
     FORBIDDEN_CHARACTERS: ClassVar[frozenset[str]] = frozenset('/\\:*?"<>|')
     MAXIMUM_BYTE_COUNT: ClassVar[int] = 200

@@ -1,20 +1,20 @@
-"""Tests for FileName."""
+"""Tests for FileNameSanitizer."""
 
 from __future__ import annotations
 
 import pytest
 
-from file_handler import FileName
+from file_handler import FileNameSanitizer
 
 
-class TestFileName:
+class TestFileNameSanitizer:
     """Names stay usable on every operating system."""
 
     @pytest.mark.parametrize(
         "name", ["cat", "車", "a b", "車　両", "👨\u200d👩", "console", "COM10"]
     )
     def test_plain_names(self, name: str) -> None:
-        assert FileName.is_plain(name)
+        assert FileNameSanitizer.is_plain(name)
 
     @pytest.mark.parametrize(
         "name",
@@ -40,7 +40,7 @@ class TestFileName:
         ],
     )
     def test_names_that_are_not_plain(self, name: str) -> None:
-        assert not FileName.is_plain(name)
+        assert not FileNameSanitizer.is_plain(name)
 
     @pytest.mark.parametrize(
         ("text", "expected"),
@@ -59,11 +59,11 @@ class TestFileName:
         ],
     )
     def test_cleaned(self, text: str, expected: str) -> None:
-        assert FileName.cleaned(text) == expected
-        assert FileName.is_plain(FileName.cleaned(text))
+        assert FileNameSanitizer.cleaned(text) == expected
+        assert FileNameSanitizer.is_plain(FileNameSanitizer.cleaned(text))
 
     def test_shortened_cuts_between_characters(self) -> None:
-        shortened: str = FileName.shortened("長" * 100)
+        shortened: str = FileNameSanitizer.shortened("長" * 100)
 
-        assert len(shortened.encode()) <= FileName.MAXIMUM_BYTE_COUNT
+        assert len(shortened.encode()) <= FileNameSanitizer.MAXIMUM_BYTE_COUNT
         assert shortened == "長" * len(shortened)

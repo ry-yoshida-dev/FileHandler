@@ -14,9 +14,9 @@ class TestPackageExports:
         assert set(file_handler.__all__) == {
             "AtomicFile",
             "FileHandler",
-            "FileName",
+            "FileNameSanitizer",
             "FileType",
-            "JsonFields",
+            "JsonFieldReader",
             "JsonFile",
             "JsonObject",
             "JsonValue",

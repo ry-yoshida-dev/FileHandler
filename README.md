@@ -41,17 +41,17 @@ loaded = FileHandler.load("output/sample.json")
 Loading a Pickle file can run any code, so load `.pkl` files only from trusted sources.
 
 ```python
-from file_handler import FileName, JsonFields, JsonFile
+from file_handler import FileNameSanitizer, JsonFieldReader, JsonFile
 
 settings = JsonFile("output/settings.json")
 settings.write({"theme": "dark", "size": 12})
 stored = settings.read_object("settings")  # None when missing; raises when damaged
 if stored is not None:
-    size = JsonFields.integer_of(
+    size = JsonFieldReader.integer_of(
         stored["size"], "size"
     )  # TypeError naming the field when not an integer
 
-folder = FileName.cleaned("cars/trucks?")  # "cars_trucks_"
+folder = FileNameSanitizer.cleaned("cars/trucks?")  # "cars_trucks_"
 ```
 
 ```python

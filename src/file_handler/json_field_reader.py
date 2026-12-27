@@ -5,8 +5,8 @@ from typing import cast
 from .json_value import JsonObject, JsonValue
 
 
-class JsonFields:
-    """Typed access to parsed JSON values, raising ``TypeError`` naming the field when a value has another type."""
+class JsonFieldReader:
+    """Reads parsed JSON values by type, raising ``TypeError`` naming the field when a value has another type."""
 
     @staticmethod
     def parse(text: str) -> JsonValue:
