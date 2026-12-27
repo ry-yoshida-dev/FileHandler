@@ -1,4 +1,4 @@
-"""Tests for JsonFile and JsonFields."""
+"""Tests for JsonFile and JsonFieldReader."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from file_handler import JsonFields, JsonFile, JsonObject
+from file_handler import JsonFieldReader, JsonFile, JsonObject
 
 
 class TestJsonFile:
@@ -59,37 +59,37 @@ class TestJsonFile:
         assert json_file.read_object("settings") == {"a": 1}
 
 
-class TestJsonFields:
+class TestJsonFieldReader:
     """Typed access names the field on a mismatch."""
 
     def test_reads_values_of_the_expected_type(self) -> None:
-        document: JsonObject = JsonFields.object_of(
-            JsonFields.parse('{"a": "x", "b": 2, "c": true, "d": [1, 2.5]}'), "doc"
+        document: JsonObject = JsonFieldReader.object_of(
+            JsonFieldReader.parse('{"a": "x", "b": 2, "c": true, "d": [1, 2.5]}'), "doc"
         )
 
-        assert JsonFields.string_of(document["a"], "a") == "x"
-        assert JsonFields.integer_of(document["b"], "b") == 2
-        assert JsonFields.number_of(document["b"], "b") == 2.0
-        assert JsonFields.boolean_of(document["c"], "c") is True
-        assert JsonFields.numbers_of(document["d"], "d", 2) == (1.0, 2.5)
+        assert JsonFieldReader.string_of(document["a"], "a") == "x"
+        assert JsonFieldReader.integer_of(document["b"], "b") == 2
+        assert JsonFieldReader.number_of(document["b"], "b") == 2.0
+        assert JsonFieldReader.boolean_of(document["c"], "c") is True
+        assert JsonFieldReader.numbers_of(document["d"], "d", 2) == (1.0, 2.5)
 
     def test_booleans_are_not_numbers(self) -> None:
         with pytest.raises(TypeError, match="flag must be a number"):
-            JsonFields.number_of(True, "flag")
+            JsonFieldReader.number_of(True, "flag")
         with pytest.raises(TypeError, match="flag must be an integer"):
-            JsonFields.integer_of(False, "flag")
+            JsonFieldReader.integer_of(False, "flag")
 
     def test_mismatch_names_the_field(self) -> None:
         with pytest.raises(TypeError, match="name must be a string"):
-            JsonFields.string_of(1, "name")
+            JsonFieldReader.string_of(1, "name")
         with pytest.raises(TypeError, match="items must be a JSON array"):
-            JsonFields.list_of({}, "items")
+            JsonFieldReader.list_of({}, "items")
 
     def test_wrong_count_of_numbers_is_rejected(self) -> None:
         with pytest.raises(ValueError, match="box needs 4 numbers"):
-            JsonFields.numbers_of([1, 2], "box", 4)
+            JsonFieldReader.numbers_of([1, 2], "box", 4)
 
     @pytest.mark.parametrize("number", [float("nan"), float("-inf"), 10**400])
     def test_numbers_outside_float_range_are_rejected(self, number: float) -> None:
         with pytest.raises(ValueError, match="size must be a finite number"):
-            JsonFields.number_of(number, "size")
+            JsonFieldReader.number_of(number, "size")
